@@ -65,6 +65,17 @@
       if(product)return normalizeProduct(product);
     }
   }const sb=getClient();if(!sb)throw new Error('Supabase no está configurado.');const {data,error}=await sb.rpc('get_public_product',{p_slug:clean});if(error)throw error;const product=data?normalizeProduct(data):null;if(product){cacheSet(key,product);if(product.slug!==clean)cacheSet(`${PRODUCT_PREFIX}${product.slug}`,product)}return product}
+  function readInitialProduct(slug){
+    const node=document.getElementById('initialProduct');
+    if(!node)return null;
+    const payload=node.content.textContent;
+    node.remove();
+    if(!payload)return null;
+    try{
+      const raw=JSON.parse(payload);
+      return raw.slug===slug?normalizeProduct(raw):null;
+    }catch{return null}
+  }
   function productCacheState(slug){return cacheState(`${PRODUCT_PREFIX}${String(slug||'').trim()}`)}
   async function loadRelated(productId,limit=4){const sb=getClient();if(!sb||!productId)return[];if(!UUID.test(productId))throw new Error('Producto inválido.');
     const cached=cacheRead(CATALOG_KEY);
@@ -114,5 +125,5 @@
   }
   function categoryBySlug(categories,slug){return (categories||[]).find(c=>c.slug===slug)||null}
 
-  window.BattingData={configured,getClient,loadCatalogBundle,loadProduct,loadRelated,revalidateCart,catalogCacheState,productCacheState,normalizeText,matchesSearch,searchText,storageUrl,productUrl,categoryUrl,isKnownPrice,formatPrice,variantPrice,listingPrice,firstAvailableColor,firstProductImage,isAvailable,allVariants,categorySlug,categoryName,categoryBySlug,categoryAttribute,productAttribute,attributeDisplayValue,variantOptionSummary,cardAttributes,colorDisplay};
+  window.BattingData={configured,getClient,loadCatalogBundle,loadProduct,readInitialProduct,loadRelated,revalidateCart,catalogCacheState,productCacheState,normalizeText,matchesSearch,searchText,storageUrl,productUrl,categoryUrl,isKnownPrice,formatPrice,variantPrice,listingPrice,firstAvailableColor,firstProductImage,isAvailable,allVariants,categorySlug,categoryName,categoryBySlug,categoryAttribute,productAttribute,attributeDisplayValue,variantOptionSummary,cardAttributes,colorDisplay};
 })();
