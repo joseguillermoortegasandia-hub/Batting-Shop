@@ -27,7 +27,9 @@ def main():
   def do_POST(self):
    args=json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))))
    if args.get('p_slug')=='offline':self.send_error(503);return
-   body=json.dumps({'slug':'native-product','name':'Producto de prueba Pages','description':'Solo fixture local','images':[{'ogStoragePath':'fixture.og.jpg'}]}).encode()
+   body=json.dumps({'slug':'native-product','name':'Producto de prueba Pages','description':'Solo fixture local </template> &',
+    'images':[{'ogStoragePath':'fixture.og.jpg','storagePath':'/assets/images/adidas-phnm-kl1766.webp'}],
+    'colors':[{'name':'Azul','images':[{'storagePath':'/assets/images/adidas-phnm-kl2391.webp'}]}]}).encode()
    self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
   def log_message(self,*args):pass
  server=ThreadingHTTPServer(('127.0.0.1',0),RPC);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -61,11 +63,17 @@ def main():
   status,headers,body=request(origin+'/assets/js/ui.js')
   check('JS estático con una hora de caché',status==200 and 'max-age=3600' in headers.get('Cache-Control',''))
   check('CSP y HSTS en estáticos','https://mock.supabase.co' in headers.get('Content-Security-Policy','') and 'max-age=' in headers.get('Strict-Transport-Security',''))
-  status,headers,body=request(origin+'/producto/native-product/?utm_source=test')
+  status,headers,body=request(origin+'/producto/native-product/?color=Azul&utm_source=test')
   check('ficha 200 con HTMLRewriter nativo',status==200 and '<title>Producto de prueba Pages | Batting Shop</title>' in body)
   check('og:title del producto','property="og:title" content="Producto de prueba Pages | Batting Shop"' in body)
   check('og:url sin parámetros',f'property="og:url" content="{origin}/producto/native-product/"' in body)
   check('og:image JPG','fixture.og.jpg' in body)
+  check('foto y tamaños disponibles en el HTML', 'id="mainProductImage" fetchpriority="high"' in body and 'srcset="/assets/images/catalog/' in body and '32svh' in body)
+  check('datos iniciales seguros y completos','<template id="initialProduct">{"slug":"native-product"' in body and r'\u003c/template\u003e \u0026' in body)
+  import re
+  css=re.search(r'href="(/assets/versioned/[^"]+/store\.css)"',body).group(1)
+  status,headers,_=request(origin+css)
+  check('CSS con hash y caché inmutable',status==200 and headers.get('Cache-Control')=='public, max-age=31536000, immutable')
   status,headers,body=request(origin+'/producto/offline/')
   check('fallback ante Supabase caído',status==200 and '<title>Producto | Batting Shop</title>' in body)
   for path in ['/admin/','/assets/admin.js','/private/supabase/schema.sql']:
