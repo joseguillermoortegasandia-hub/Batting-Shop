@@ -18,6 +18,7 @@ const supabaseUrl=String(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,'')
 const supabaseAnonKey=String(process.env.SUPABASE_ANON_KEY||'').trim();
 const noindex=process.env.NOINDEX==='1'||(isCloudflare&&!isProduction);
 const imageVariants=JSON.parse(await readFile(join(source,'data/image-variants.json'),'utf8'));
+const detailImageSizes='(min-width: 1024px) clamp(220px, 51svh, 470px), min(calc(100vw - 52px), clamp(180px, 32svh, 310px))';
 const isRemote=/^https:\/\//i.test(siteUrl);
 
 function fail(message){console.error(`Build bloqueado: ${message}`);process.exit(1)}
@@ -67,14 +68,17 @@ function scripts(meta){const guides=['/assets/js/product.js','/assets/js/sizegui
 
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});await cp(source,output,{recursive:true});
 for(const [rel,meta] of Object.entries(pages)){const file=join(output,rel);let html=await readFile(file,'utf8');html=html.replace('<!--BS_HEAD-->',sharedHead(meta)).replace('<!--BS_CHROME-->',chrome).replace('<!--BS_FOOTER-->',footer).replace('<!--BS_SCRIPTS-->',scripts(meta));await writeFile(file,html)}
-const textExts=new Set(['.html','.js','.css','.json','.webmanifest','.txt','.xml','.svg']);for(const file of await walk(output)){const ext=extname(file).toLowerCase();if(!textExts.has(ext)&&basename(file)!=='_headers')continue;let content=await readFile(file,'utf8');content=content.replaceAll('__IMAGE_OVERRIDES__',JSON.stringify(imageVariants.overrides)).replaceAll('__RESPONSIVE_IMAGES__',JSON.stringify(imageVariants.responsive)).replaceAll('__SITE_URL__',siteUrl).replaceAll('__SUPABASE_URL__',safeReplacement(supabaseUrl)).replaceAll('__SUPABASE_ANON_KEY__',safeReplacement(supabaseAnonKey));await writeFile(file,content)}
+const textExts=new Set(['.html','.js','.css','.json','.webmanifest','.txt','.xml','.svg']);for(const file of await walk(output)){const ext=extname(file).toLowerCase();if(!textExts.has(ext)&&basename(file)!=='_headers')continue;let content=await readFile(file,'utf8');content=content.replaceAll('__IMAGE_OVERRIDES__',JSON.stringify(imageVariants.overrides)).replaceAll('__RESPONSIVE_IMAGES__',JSON.stringify(imageVariants.responsive)).replaceAll('__DETAIL_IMAGE_SIZES__',detailImageSizes).replaceAll('__SITE_URL__',siteUrl).replaceAll('__SUPABASE_URL__',safeReplacement(supabaseUrl)).replaceAll('__SUPABASE_ANON_KEY__',safeReplacement(supabaseAnonKey));await writeFile(file,content)}
 
 async function publicSitemapEntries(){const entries=new Set(['/','/catalogo.html','/tallas.html','/favoritos.html']);if(process.env.SKIP_SITEMAP_API==='1'||!supabaseUrl||!supabaseAnonKey)return entries;try{const res=await fetch(`${supabaseUrl}/rest/v1/rpc/get_public_catalog`,{method:'POST',headers:{apikey:supabaseAnonKey,...(supabaseAnonKey.startsWith('eyJ')?{Authorization:`Bearer ${supabaseAnonKey}`}:{ }),'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)});if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();for(const c of Array.isArray(data?.categories)?data.categories:[])if(c?.slug)entries.add(`/catalogo.html?categoria=${encodeURIComponent(c.slug)}`);for(const p of Array.isArray(data?.products)?data.products:[])if(p?.slug)entries.add(`/producto/${encodeURIComponent(p.slug)}/`)}catch(error){warn(`no se pudo enriquecer el sitemap desde Supabase (${error.message}). Se generó el sitemap base.`)}return entries}
 const robots=noindex?`User-agent: *\nDisallow: /\n`:`User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`;await writeFile(join(output,'robots.txt'),robots);const sitemapEntries=await publicSitemapEntries();const sitemap=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...sitemapEntries].map(path=>`  <url><loc>${escapeHtml(absolute(path))}</loc></url>`).join('\n')}\n</urlset>\n`;await writeFile(join(output,'sitemap.xml'),sitemap);
 
 const cspOrigin=supabaseUrl?new URL(supabaseUrl).origin:'';
 const csp=`default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: ${cspOrigin}; connect-src 'self' ${cspOrigin}; font-src 'self'; manifest-src 'self'; upgrade-insecure-requests`;
-const worker=(await readFile(join(root,'private/worker.mjs'),'utf8')).replace('__BUILD_CSP__',JSON.stringify(csp)).replace('__BUILD_NOINDEX__',String(noindex));
+const worker=(await readFile(join(root,'private/worker.mjs'),'utf8'))
+  .replace('__BUILD_CSP__',JSON.stringify(csp))
+  .replace('__BUILD_NOINDEX__',String(noindex))
+  .replace('__BUILD_PRODUCT_MEDIA__',JSON.stringify({...imageVariants,detailSizes:detailImageSizes}));
 const headersFile=join(output,'_headers');await writeFile(headersFile,(await readFile(headersFile,'utf8')).replaceAll('__SUPABASE_ORIGIN__',cspOrigin));
 await writeFile(join(output,'_worker.js'),worker);
 
@@ -96,6 +100,7 @@ if(isGitHubPages){
     if(file.endsWith('.html')){
       const metaCsp=csp.replace(/frame-ancestors 'none'; /,'');
       content=content.replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${escapeHtml(metaCsp)}">`);
+      if(file===join(output,'producto/index.html'))content=content.replace(/<link rel="canonical"[^>]*>/,'');
       content=content.replace(/href="\/(#?[^"]*)"/g,(match,tail)=>tail===''||tail.startsWith('#')?`href="${basePath}/${tail}"`:match);
     }
     content=content.replace(rootPaths,(_,quote,path)=>`${quote}${basePath}/${path}`);
@@ -107,4 +112,4 @@ if(isGitHubPages){
   console.log(`Salida estática para GitHub Pages: ${siteUrl}/ (fichas por ?slug=).`);
 }
 await optimizeStore(output);
-await fingerprintAssets(output,isGitHubPages?new URL(siteUrl).pathname.replace(/\/$/,''):'');
+await fingerprintAssets(output,isGitHubPages?new URL(siteUrl).pathname.replace(/\/$/,''):'',{versionedDirectory:true});
