@@ -1097,7 +1097,7 @@ img {
     --product-columns:3
   }
   .category-grid {
-    grid-template-columns:repeat(5,1fr)
+    grid-template-columns:repeat(5,minmax(0,1fr))
   }
   .benefits {
     grid-template-columns:repeat(4,1fr)
@@ -1842,7 +1842,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 .visual-category::after{top:4px;line-height:24px}
 .visual-category>img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;object-position:center;background:#fff}
 .visual-category>span{display:grid;grid-template-rows:auto auto;align-content:start}
-.visual-category strong{line-height:1.25;min-height:2.5em}
+.visual-category strong{line-height:1.25;min-height:2.5em;overflow-wrap:anywhere}
 
 
 /* Densidad de la tienda. Los controles conservan el tamaño táctil. */
