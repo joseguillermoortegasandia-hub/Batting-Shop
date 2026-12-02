@@ -94,7 +94,7 @@ def main():
       raise
      assert '?slug=producto-0' in page.url
      assert page.locator('link[rel="stylesheet"]').get_attribute('href').startswith(prefix+'/assets/')
-     assert '?v=' in page.locator('link[rel="stylesheet"]').get_attribute('href')
+     assert '/assets/versioned/' in page.locator('link[rel="stylesheet"]').get_attribute('href')
      # Acceso directo en sesión nueva: la ficha no depende del catálogo en caché.
      page.evaluate('sessionStorage.clear()');page.reload();page.wait_for_selector('#addOrder')
      page.goto(origin+prefix+'/catalogo.html');page.wait_for_selector('.product-card')

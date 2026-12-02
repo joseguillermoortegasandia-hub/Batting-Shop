@@ -14,6 +14,7 @@ window.BATTING_CONFIG = Object.freeze({
   // El build inserta las rutas de las copias locales optimizadas.
   imageOverrides: __IMAGE_OVERRIDES__,
   responsiveImages: __RESPONSIVE_IMAGES__,
+  detailImageSizes: '__DETAIL_IMAGE_SIZES__',
   supabaseUrl: '__SUPABASE_URL__',
   supabaseAnonKey: '__SUPABASE_ANON_KEY__',
   useSupabase: true,

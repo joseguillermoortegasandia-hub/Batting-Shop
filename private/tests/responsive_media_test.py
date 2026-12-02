@@ -45,6 +45,8 @@ def main():
     browser=pw.chromium.launch(executable_path=os.environ['PLAYWRIGHT_EXECUTABLE_PATH']) if os.environ.get('PLAYWRIGHT_EXECUTABLE_PATH') else pw.chromium.launch(channel='chrome')
     for width,density in [(320,1),(390,2),(820,1),(1366,1)]:
      context=browser.new_context(viewport={'width':width,'height':900},device_scale_factor=density,reduced_motion='reduce')
+     # The automatic preloading assertions exercise a fast, unmetered connection.
+     context.add_init_script("Object.defineProperty(navigator, 'connection', {value: {saveData: false, effectiveType: '4g', downlink: 10}})")
      context.route('https://mock.supabase.co/rest/v1/rpc/*',rpc)
      page=context.new_page();errors=[];images=[]
      page.on('pageerror',lambda error:errors.append(str(error)))

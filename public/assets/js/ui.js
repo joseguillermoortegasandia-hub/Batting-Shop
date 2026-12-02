@@ -94,7 +94,8 @@
   }
   function setProductImage(photo,image,{detail=false,alt,sizes}={}){
     const srcset=detail?image.srcset:image.thumbnailSrcset;
-    photo.sizes=sizes||(detail?'(min-width:1024px) 470px, (min-width:760px) 310px, 90vw':'(max-width:599px) calc((100vw - 50px)/2), 280px');
+    if(srcset)photo.sizes=sizes||(detail?window.BATTING_CONFIG.detailImageSizes:'(max-width:599px) calc((100vw - 50px)/2), 280px');
+    else photo.removeAttribute('sizes');
     if(srcset)photo.srcset=srcset;else photo.removeAttribute('srcset');
     photo.src=(detail?image.detailUrl||image.url:image.thumbnailUrl||image.url)||'/assets/images/logo.webp';
     if(alt!==undefined)photo.alt=alt;

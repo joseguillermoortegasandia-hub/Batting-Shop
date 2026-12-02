@@ -1,6 +1,7 @@
 // El build inserta solo el origen público y la política CSP; nunca credenciales secretas.
 const CSP = __BUILD_CSP__;
 const NOINDEX = __BUILD_NOINDEX__;
+const MEDIA = __BUILD_PRODUCT_MEDIA__;
 function secured(response) {
   const headers = new Headers(response.headers);
   headers.set('Content-Security-Policy', CSP);
@@ -34,8 +35,32 @@ async function productFromSupabase(env, slug, origin) {
     return product;
   } finally { clearTimeout(timeout); }
 }
+function initialPhoto(product, requestedColor) {
+  const normalize = value => String(value ?? '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const colors = [...(product.colors || [])].sort((a, b) =>
+    (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||
+    String(a.label || a.displayName || a.name || '').localeCompare(String(b.label || b.displayName || b.name || ''), 'es'));
+  const defaultColor = colors.find(color => (color.variants || []).some(variant =>
+    variant.available && (variant.maxAvailableQuantity == null || Number(variant.maxAvailableQuantity) > 0))) || colors[0];
+  const color = colors.find(item => normalize(item.name) === normalize(requestedColor)) || defaultColor;
+  return color?.images?.[0] || product.images?.[0] || defaultColor?.images?.[0];
+}
+function photoAttributes(photo, env) {
+  const path = String(photo?.storagePath || '').trim();
+  if (!path || path.startsWith('//')) return {};
+  const local = MEDIA.overrides[path] || (path.startsWith('/') ? path : '');
+  const variants = MEDIA.responsive[local];
+  if (variants) return {
+    src: variants[960],
+    srcset: Object.entries(variants).map(([width, url]) => `${url} ${width}w`).join(', '),
+    sizes: MEDIA.detailSizes
+  };
+  return {src: local || `${env.SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/product-images/${path.split('/').map(encodeURIComponent).join('/')}`};
+}
 async function productHtml(request, env, slug) {
   const url = new URL(request.url);
+  const productRequest = productFromSupabase(env, slug, url.origin).catch(() => null);
   let base = await env.ASSETS.fetch(new Request(new URL('/producto/', url), {method:'GET'}));
   if (base.status >= 300 && base.status < 400) {
     const next = new URL(base.headers.get('Location') || '/producto/', url);
@@ -43,9 +68,7 @@ async function productHtml(request, env, slug) {
     base = await env.ASSETS.fetch(new Request(next, {method:'GET'}));
   }
   if (base.status >= 300 && base.status < 400) return secured(new Response('No se pudo cargar la ficha', {status:502}));
-  let product;
-  try { product = await productFromSupabase(env, slug, url.origin); }
-  catch { return secured(base); }
+  const product = await productRequest;
   if (!product) return secured(base);
   const canonical = new URL(`/producto/${encodeURIComponent(product.slug)}/`, url.origin).href;
   if (product.slug !== slug) {
@@ -60,7 +83,17 @@ async function productHtml(request, env, slug) {
   // Imágenes legacy sin JPG confirmado usan la portada JPG; nunca se inventa una URL.
   const ogImage = image ? `${env.SUPABASE_URL}/storage/v1/object/public/product-images/${image.split('/').map(encodeURIComponent).join('/')}` : new URL('/assets/images/og-cover-v2.jpg', url.origin).href;
   const values = {'og:title':title, 'og:description':description, 'og:url':canonical, 'og:image':ogImage};
+  const photo = initialPhoto(product, url.searchParams.get('color'));
+  const photoAttrs = photoAttributes(photo, env);
+  const payload = JSON.stringify(product).replace(/[&<>]/g, char =>
+    '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
   let rewriter = new HTMLRewriter().on('title', {element(e){e.setInnerContent(title)}})
+    .on('span[id="breadcrumbProduct"]', {element(e){e.setInnerContent(product.name)}})
+    .on('img[id="mainProductImage"]', {element(e){
+      for (const [name, value] of Object.entries(photoAttrs)) e.setAttribute(name, value);
+      if (photoAttrs.src) e.setAttribute('alt', photo.alt || product.name);
+    }})
+    .on('template[id="initialProduct"]', {element(e){e.setInnerContent(payload, {html:true})}})
     .on('meta[name="description"]', {element(e){e.setAttribute('content',description)}})
     .on('link[rel="canonical"]', {element(e){e.setAttribute('href',canonical)}});
   for (const [name,value] of Object.entries(values)) rewriter = rewriter.on(`meta[property="${name}"]`, {element(e){e.setAttribute('content',value)}});
