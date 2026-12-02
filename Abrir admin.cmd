@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0private\scripts\start-local-admin.ps1"
+%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0private\scripts\start-local-admin.ps1"
 if errorlevel 1 pause

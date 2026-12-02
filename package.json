@@ -15,7 +15,7 @@
     "preinstall": "node private/scripts/check-package-manager.mjs",
     "build:panel": "node build-panel.mjs",
     "build:panel:local": "node --env-file=.env.local build-panel.mjs",
-    "preview:panel": "python private/scripts/preview-server.py --port 8081 --directory dist-panel",
+    "preview:panel": "node private/scripts/local-admin-server.mjs",
     "test:pages": "python private/tests/pages_runtime_test.py",
     "configure:pages": "node private/scripts/configure-pages.mjs",
     "check:live": "node --env-file=.env.local private/scripts/check-live.mjs",

@@ -20,12 +20,12 @@ function Test-Preview([int]$Port, [string]$Marker) {
 }
 
 $previewSites = @(
-    @{ Name='tienda'; Port=8080; Directory='dist'; Marker='data-page="home"' },
-    @{ Name='administrador'; Port=8081; Directory='dist-panel'; Marker='id="adminEmail"' }
+    @{ Name='tienda'; Port=8080; Directory='dist'; Marker='data-page="home"' }
 )
 $previewResults = @()
 $previewServerScript = Join-Path $previewRoot 'private\scripts\preview-server.py'
 try {
+    & (Join-Path $PSScriptRoot 'start-local-admin.ps1') -Background
     foreach ($site in $previewSites) {
         $directory = Join-Path $previewRoot $site.Directory
         if (-not (Test-Path -LiteralPath (Join-Path $directory 'index.html'))) {

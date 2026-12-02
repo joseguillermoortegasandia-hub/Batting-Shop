@@ -5,7 +5,7 @@ La tienda y el panel comparten únicamente los datos autorizados de Supabase. No
 | Aplicación | Fuente | Comando de build | Carpeta que se publica | Vista local |
 | --- | --- | --- | --- | --- |
 | Tienda | public/ | pnpm run build | dist/ | http://localhost:8080/ |
-| Panel | panel/ | pnpm run build:panel | dist-panel/ | http://localhost:8081/ |
+| Panel | panel/ | pnpm run build:panel | dist-panel/ | http://127.0.0.1:18743/ |
 
 Para reconstruir con la configuración local ignorada por Git: `pnpm run build:local` y `pnpm run build:panel:local`. Después, en terminales separadas, ejecutar `pnpm run preview` y `pnpm run preview:panel`. Ambos servidores están enlazados exclusivamente a 127.0.0.1. Nunca publicar la raíz del repositorio ni servirla como carpeta web.
 

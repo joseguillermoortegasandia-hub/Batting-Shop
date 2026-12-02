@@ -132,7 +132,7 @@ Consulta `private/docs/archive-stage2-stage3/STAGE3_TEST_REPORT.md` para límite
 
 ## Configuración de esta revisión
 
-La vista previa local ya está conectada al proyecto Supabase Batting Shop. El panel se abre en http://localhost:8081/ y la tienda en http://localhost:8080/. `.env.local` guarda únicamente URL y clave publicable y está ignorado por Git. Para reconstruir: `pnpm run build:local`. Para servir: `pnpm run preview`, y abrir http://localhost:8080/. No se necesita cuenta de cliente. Con la base sin productos publicados aparece Próximamente; no es un error de conexión.
+La vista previa local ya está conectada al proyecto Supabase Batting Shop. El panel se abre en http://127.0.0.1:18743/ y la tienda en http://localhost:8080/. `.env.local` guarda únicamente URL y clave publicable y está ignorado por Git. Para reconstruir: `pnpm run build:local`. Para servir: `pnpm run preview`, y abrir http://localhost:8080/. No se necesita cuenta de cliente. Con la base sin productos publicados aparece Próximamente; no es un error de conexión.
 
 No importar `private/supabase/seed.sql`: el propietario agregará todos los productos. La base conectada quedó sin productos, variantes, imágenes ni inventario. Después de 004 se aplica también la migración `20261104005057_restrict_function_grants.sql`, que elimina permisos directos heredados de funciones internas y mantiene solo las cuatro RPC públicas.
 
@@ -185,7 +185,7 @@ Pruebas adicionales: pnpm run test:panel, pnpm run test:pages y pnpm run check:l
 
 ### Reabrir las dos vistas locales en Windows
 
-Ejecutar `pnpm run preview:all` tras compilar con `pnpm run build:local` y `pnpm run build:panel:local`. Inicia tienda en http://localhost:8080/ y panel en http://localhost:8081/ en segundo plano, sin ventanas de consola, con logs separados en artifacts/preview-servers. Conserva los servidores que respondan correctamente; solo reinicia servidores de este proyecto comprobando su script, puerto y ruta absoluta de salida. No detiene otros servicios. Comprobado con HTTP y Chrome contra ambas vistas reales, sin crear productos.
+Ejecutar `pnpm run preview:all` tras compilar con `pnpm run build:local` y `pnpm run build:panel:local`. Inicia tienda en http://localhost:8080/ y panel en http://127.0.0.1:18743/ en segundo plano, sin ventanas de consola, con logs separados en artifacts/preview-servers. Conserva los servidores que respondan correctamente; solo reinicia servidores de este proyecto comprobando su script, puerto y ruta absoluta de salida. No detiene otros servicios. Comprobado con HTTP y Chrome contra ambas vistas reales, sin crear productos.
 
 Los servidores locales deben volver a iniciarse después de reiniciar Windows. El sitio desplegado en Internet no dependerá de estos procesos.
 
@@ -254,4 +254,6 @@ El editor de cada color incluye «Destacar este color». La etiqueta y el orden 
 
 El inicio incluye todos los colores destacados y al menos un color de cada modelo visible de la categoría. El límite de inicio permite rellenar con otros colores, sin excluir modelos. Ver todos mantiene todos los colores de la categoría.
 
-El admin se mantiene local. Abrir `Abrir admin.cmd` compila el panel, reutiliza o inicia su servidor de fondo y abre http://localhost:8081/. El servidor solo escucha en este computador; cerrar Codex o la ventana del lanzador no lo detiene. Después de reiniciar Windows se vuelve a abrir el lanzador. El acceso sigue usando el inicio de sesión y los permisos de Supabase.
+El admin está disponible en http://127.0.0.1:18743/ en el navegador de Windows de este computador. Ejecuta una vez `Activar inicio automatico del admin.cmd` para iniciar el servidor en segundo plano cada vez que entres a tu cuenta de Windows. `Abrir admin.cmd` prepara el panel si no está disponible, inicia el supervisor y abre el navegador. El puerto 18743 queda reservado a este proyecto; 18744 es el bloqueo interno del supervisor. No depende de Python. Si el servidor se cierra o deja de responder, el supervisor lo reinicia automáticamente.
+
+Si el inicio automático falla, revisa `artifacts/local-admin/startup.err.log`. Para desactivarlo, deshabilita la tarea **Batting Shop Admin 18743** en el Programador de tareas de Windows. La tarea arranca al iniciar sesión, funciona con batería, no tiene límite de duración y reinicia el supervisor si falla. Los reinicios se registran en `artifacts/local-admin/watchdog.log`. El acceso al panel requiere el inicio de sesión y los permisos de Supabase.

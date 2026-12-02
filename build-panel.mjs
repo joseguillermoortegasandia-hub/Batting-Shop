@@ -9,7 +9,7 @@ const relative=process.env.BS_PANEL_OUTPUT_DIR||'dist-panel';
 if(relative!=='dist-panel'&&!/^artifacts[\\/][a-zA-Z0-9_\\/-]+$/.test(relative))throw new Error('Salida del panel no permitida.');
 const output=resolve(root,relative);
 if(!output.startsWith(resolve(root)+'/')&&!output.startsWith(resolve(root)+'\\'))throw new Error('Salida fuera del proyecto.');
-const panelUrl=String(process.env.PANEL_URL||process.env.CF_PAGES_URL||'http://localhost:8081').trim().replace(/\/+$/,'');
+const panelUrl=String(process.env.PANEL_URL||process.env.CF_PAGES_URL||'http://127.0.0.1:18743').trim().replace(/\/+$/,'');
 const storeUrl=String(process.env.STOREFRONT_URL||'http://localhost:8080').trim().replace(/\/+$/,'');
 const supabaseUrl=String(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,'');
 const key=String(process.env.SUPABASE_ANON_KEY||'').trim();
