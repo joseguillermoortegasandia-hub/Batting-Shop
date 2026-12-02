@@ -47,7 +47,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/images/*
-  Cache-Control: public, max-age=86400, must-revalidate
+  Cache-Control: public, max-age=604800
 
 /assets/icons/*
   Cache-Control: public, max-age=86400, must-revalidate
@@ -57,3 +57,6 @@
 
 /assets/js/*
   Cache-Control: public, max-age=3600, must-revalidate
+
+/assets/versioned/*
+  Cache-Control: public, max-age=31536000, immutable
