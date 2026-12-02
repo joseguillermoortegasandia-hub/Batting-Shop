@@ -78,7 +78,7 @@
       ]
     },
     "Nike": {
-      "note": "Nike publica longitud y circunferencia por separado. Para Tee Ball usa tallas combinadas S/M y M/L.",
+      "note": "Nike publica longitud y circunferencia por separado.",
       "source": "https://www.nike.com/size-fit/batting-gloves",
       "sections": [
         {
@@ -148,29 +148,6 @@
               "6.75–7",
               "7–7.25",
               "17.8–18.4"
-            ]
-          ]
-        },
-        {
-          "title": "Tee Ball",
-          "columns": [
-            "Talla",
-            "Circunferencia (pulg.)",
-            "Longitud (pulg.)",
-            "Longitud aprox. (cm)"
-          ],
-          "rows": [
-            [
-              "S/M",
-              "6.25–6.5",
-              "5.75–6",
-              "14.6–15.2"
-            ],
-            [
-              "M/L",
-              "6.5–6.75",
-              "6–6.25",
-              "15.2–15.9"
             ]
           ]
         }
@@ -257,22 +234,6 @@
             ]
           ],
           "source": "https://www.underarmour.com/en-us/t/size-guide/girls-gloves/"
-        },
-        {
-          "title": "Pee Wee / T-Ball",
-          "columns": [
-            "Talla UA",
-            "Longitud (pulg.)",
-            "Longitud (cm)"
-          ],
-          "rows": [
-            [
-              "OSFM",
-              "5¾–6",
-              "14.6–15.24"
-            ]
-          ],
-          "source": "https://www.underarmour.com/en-us/p/ua_clean_up_t-ball_boys_batting_gloves/6000257.html"
         }
       ]
     },
