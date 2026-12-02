@@ -217,7 +217,7 @@ Cuando el catálogo esté listo:
 
 1. Subir estos cambios a GitHub y seleccionar **Settings → Pages → Source: GitHub Actions**.
 2. Crear la variable de Actions `SUPABASE_URL` y la variable pública (o secreto) `SUPABASE_ANON_KEY` con la clave pública anon/publishable del proyecto. No usar claves privadas.
-3. Ejecutar manualmente **Actions → Publicar tienda en GitHub Pages → Run workflow** sobre la rama que tenga estos cambios. Para publicar automáticamente al hacer push a `main` o `fix/store-security-performance`, definir la variable `DEPLOY_GITHUB_PAGES=true` después de habilitar Pages. El workflow usa `NOINDEX=1` para la prueba; cambiarlo a `0` para el lanzamiento definitivo.
+3. Ejecutar manualmente **Actions → Publicar tienda en GitHub Pages → Run workflow** sobre la rama que tenga estos cambios. Para publicar automáticamente al hacer push a `main` o `fix/store-security-performance`, definir la variable `DEPLOY_GITHUB_PAGES=true` después de habilitar Pages. Las publicaciones de `main` se pueden indexar. Para mantener un espejo de pruebas fuera del índice, configura la variable `NOINDEX=1` en GitHub. Las demás ramas se publican con `noindex`.
 4. Comprobar inicio, búsqueda, fichas al recargar, tallas, favoritos y pedido por WhatsApp en la URL publicada.
 
 El panel se despliega aparte con su protección de servidor existente; no se incluye en GitHub Pages. GitHub Pages no ejecuta el Worker de Cloudflare ni aplica `_headers`: la salida estática añade CSP por meta, pero las vistas previas sociales de cada producto requieren el despliegue de Cloudflare con Worker. Véase la [documentación oficial de workflows de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
