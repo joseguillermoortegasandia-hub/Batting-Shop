@@ -70,18 +70,20 @@ async function productHtml(request, env, slug) {
   if (base.status >= 300 && base.status < 400) return secured(new Response('No se pudo cargar la ficha', {status:502}));
   const product = await productRequest;
   if (!product) return secured(base);
-  const canonical = new URL(`/producto/${encodeURIComponent(product.slug)}/`, url.origin).href;
+  const productPath = `/producto/${encodeURIComponent(product.slug)}/`;
   if (product.slug !== slug) {
-    const target = new URL(canonical);
+    const target = new URL(productPath, url.origin);
     if (url.searchParams.get('color')) target.searchParams.set('color', url.searchParams.get('color'));
     return secured(Response.redirect(target.href, 301));
   }
+  const canonicalOrigin = __BUILD_CANONICAL_ORIGIN__ || url.origin;
+  const canonical = new URL(productPath, canonicalOrigin).href;
   const title = `${product.name} | Batting Shop`;
   const description = String(product.description || 'Consulta disponibilidad en Batting Shop.').slice(0, 220);
   const images = [...(product.images || []), ...(product.colors || []).flatMap(c => c.images || [])];
   const image = images.find(i => i.ogStoragePath)?.ogStoragePath;
   // Imágenes legacy sin JPG confirmado usan la portada JPG; nunca se inventa una URL.
-  const ogImage = image ? `${env.SUPABASE_URL}/storage/v1/object/public/product-images/${image.split('/').map(encodeURIComponent).join('/')}` : new URL('/assets/images/og-cover-v2.jpg', url.origin).href;
+  const ogImage = image ? `${env.SUPABASE_URL}/storage/v1/object/public/product-images/${image.split('/').map(encodeURIComponent).join('/')}` : new URL('/assets/images/og-cover-v2.jpg', canonicalOrigin).href;
   const values = {'og:title':title, 'og:description':description, 'og:url':canonical, 'og:image':ogImage};
   const photo = initialPhoto(product, url.searchParams.get('color'));
   const photoAttrs = photoAttributes(photo, env);

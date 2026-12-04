@@ -66,7 +66,8 @@ def main():
   status,headers,body=request(origin+'/producto/native-product/?color=Azul&utm_source=test')
   check('ficha 200 con HTMLRewriter nativo',status==200 and '<title>Producto de prueba Pages | Batting Shop</title>' in body)
   check('og:title del producto','property="og:title" content="Producto de prueba Pages | Batting Shop"' in body)
-  check('og:url sin parámetros',f'property="og:url" content="{origin}/producto/native-product/"' in body)
+  canonical=f"{env['SITE_URL']}/producto/native-product/"
+  check('og:url sin parámetros y canonical en SITE_URL',f'property="og:url" content="{canonical}"' in body and f'rel="canonical" href="{canonical}"' in body)
   check('og:image JPG','fixture.og.jpg' in body)
   check('foto y tamaños disponibles en el HTML', 'id="mainProductImage" fetchpriority="high"' in body and 'srcset="/assets/images/catalog/' in body and '32svh' in body)
   check('datos iniciales seguros y completos','<template id="initialProduct">{"slug":"native-product"' in body and r'\u003c/template\u003e \u0026' in body)
