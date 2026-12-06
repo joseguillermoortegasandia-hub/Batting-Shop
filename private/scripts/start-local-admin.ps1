@@ -31,7 +31,14 @@ try {
         & $nodePath --env-file=.env.local build-panel.mjs
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el panel local.' }
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-        Start-Process -FilePath $nodePath -ArgumentList ('"' + $serverPath + '"') -WorkingDirectory $adminRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logPath "$stamp.out.log") -RedirectStandardError (Join-Path $logPath "$stamp.err.log") | Out-Null
+        $task = Get-ScheduledTask -TaskName 'Batting Shop Admin 18743' -ErrorAction SilentlyContinue
+        if ($task) {
+            # Recover a stale task before starting it independently of this console.
+            if ($task.State -eq 'Running') { Stop-ScheduledTask -TaskName $task.TaskName }
+            Start-ScheduledTask -TaskName $task.TaskName
+        } else {
+            Start-Process -FilePath $nodePath -ArgumentList ('"' + $serverPath + '"') -WorkingDirectory $adminRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logPath "$stamp.out.log") -RedirectStandardError (Join-Path $logPath "$stamp.err.log") | Out-Null
+        }
         $deadline = [DateTime]::UtcNow.AddSeconds(20)
         while (-not (Test-AdminReady)) {
             if ([DateTime]::UtcNow -gt $deadline) { throw "El admin no respondio en $adminUrl. Revisa $logPath; reserva el puerto 18743 para Batting Shop." }
