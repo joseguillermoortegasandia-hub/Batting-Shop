@@ -2,6 +2,8 @@
 const CSP = __BUILD_CSP__;
 const NOINDEX = __BUILD_NOINDEX__;
 const MEDIA = __BUILD_PRODUCT_MEDIA__;
+// __SEO_HELPERS__
+const CANONICAL_ORIGIN = __BUILD_CANONICAL_ORIGIN__;
 function secured(response) {
   const headers = new Headers(response.headers);
   headers.set('Content-Security-Policy', CSP);
@@ -69,27 +71,38 @@ async function productHtml(request, env, slug) {
   }
   if (base.status >= 300 && base.status < 400) return secured(new Response('No se pudo cargar la ficha', {status:502}));
   const product = await productRequest;
-  if (!product) return secured(base);
+  if (!product) {
+    const headers=new Headers(base.headers);headers.set('X-Robots-Tag','noindex, follow');
+    return secured(new Response(base.body,{status:base.status,headers}));
+  }
   const productPath = `/producto/${encodeURIComponent(product.slug)}/`;
   if (product.slug !== slug) {
     const target = new URL(productPath, url.origin);
     if (url.searchParams.get('color')) target.searchParams.set('color', url.searchParams.get('color'));
     return secured(Response.redirect(target.href, 301));
   }
-  const canonicalOrigin = __BUILD_CANONICAL_ORIGIN__ || url.origin;
+  const canonicalOrigin = CANONICAL_ORIGIN || url.origin;
   const canonical = new URL(productPath, canonicalOrigin).href;
   const title = `${product.name} | Batting Shop`;
   const description = String(product.description || 'Consulta disponibilidad en Batting Shop.').slice(0, 220);
   const images = [...(product.images || []), ...(product.colors || []).flatMap(c => c.images || [])];
   const image = images.find(i => i.ogStoragePath)?.ogStoragePath;
   // Imágenes legacy sin JPG confirmado usan la portada JPG; nunca se inventa una URL.
-  const ogImage = image ? `${env.SUPABASE_URL}/storage/v1/object/public/product-images/${image.split('/').map(encodeURIComponent).join('/')}` : new URL('/assets/images/og-cover-v2.jpg', canonicalOrigin).href;
+  const ogImage = image ? (image.startsWith('/')?new URL(image,canonicalOrigin).href:`${env.SUPABASE_URL}/storage/v1/object/public/product-images/${image.split('/').map(encodeURIComponent).join('/')}`) : new URL('/assets/images/og-cover-v2.jpg', canonicalOrigin).href;
   const values = {'og:title':title, 'og:description':description, 'og:url':canonical, 'og:image':ogImage};
   const photo = initialPhoto(product, url.searchParams.get('color'));
   const photoAttrs = photoAttributes(photo, env);
   const payload = JSON.stringify(product).replace(/[&<>]/g, char =>
     '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
   let rewriter = new HTMLRewriter().on('title', {element(e){e.setInnerContent(title)}})
+    .on('#productRoot', {element(e){e.removeAttribute('data-product-loading')}})
+    .on('head', {element(e){e.append(structuredScript(productSchema(product,canonicalOrigin,env.SUPABASE_URL)),{html:true})}})
+    .on('meta[name="robots"]', {element(e){e.setAttribute('content',NOINDEX?'noindex,follow':'index,follow,max-image-preview:large')}})
+    .on('#productName', {element(e){e.setInnerContent(product.name)}})
+    .on('#productBrand', {element(e){e.setInnerContent(product.brand || '')}})
+    .on('#productDescription', {element(e){e.setInnerContent(product.description || '')}})
+    .on('.product-details', {element(e){e.removeAttribute('hidden')}})
+    .on('#productPrice', {element(e){const price=publicPrice(product);e.setInnerContent(price?`${price.min!==price.max?'Desde ':''}$${price.min.toFixed(2)}`:'Consultar precio')}})
     .on('span[id="breadcrumbProduct"]', {element(e){e.setInnerContent(product.name)}})
     .on('img[id="mainProductImage"]', {element(e){
       for (const [name, value] of Object.entries(photoAttrs)) e.setAttribute(name, value);
@@ -102,8 +115,40 @@ async function productHtml(request, env, slug) {
   for (const [name,value] of [['title',title],['description',description],['image',ogImage]]) rewriter = rewriter.on(`meta[name="twitter:${name}"]`, {element(e){e.setAttribute('content',value)}});
   return secured(rewriter.transform(base));
 }
+async function catalogBundle(env, origin) {
+  if(!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY)return null;
+  const cache=globalThis.caches?.default;
+  const key=new Request(`${origin}/__catalog-seo-cache/${encodeURIComponent(env.SUPABASE_URL)}`);
+  const hit=await cache?.match(key);if(hit)return hit.json();
+  const response=await fetch(`${env.SUPABASE_URL.replace(/\/+$/,'')}/rest/v1/rpc/get_public_catalog`,{method:'POST',headers:{apikey:env.SUPABASE_ANON_KEY,...(env.SUPABASE_ANON_KEY.startsWith('eyJ')?{Authorization:`Bearer ${env.SUPABASE_ANON_KEY}`}:{ }),'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(2500)});
+  if(!response.ok)throw new Error(`Catalog ${response.status}`);
+  const bundle=await response.json();
+  if(!Array.isArray(bundle?.products))throw new Error('Invalid public catalog');
+  await cache?.put(key,new Response(JSON.stringify(bundle),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=60'}}));
+  return bundle;
+}
+async function catalogHtml(request,env) {
+  const url=new URL(request.url),origin=CANONICAL_ORIGIN || url.origin;
+  const [base,bundle]=await Promise.all([env.ASSETS.fetch(request),catalogBundle(env,url.origin).catch(()=>null)]);
+  if(!bundle || base.status!==200)return secured(base);
+  const categorySlug=url.searchParams.get('categoria');
+  const category=(bundle.categories || []).find(c=>c.slug===categorySlug || c.aliases?.includes(categorySlug));
+  const products=bundle.products.filter(p=>!category || p.category_id===category.id || p.category?.slug===category.slug);
+  // Filters retain the base catalog canonical; only actual product URLs enter the sitemap.
+  return secured(new HTMLRewriter().on('#catalogGrid',{element(e){e.setInnerContent(catalogCards(products,origin,env.SUPABASE_URL),{html:true})}}).transform(base));
+}
+async function liveSitemap(request,env) {
+  const url=new URL(request.url),origin=CANONICAL_ORIGIN || url.origin;
+  const bundle=await catalogBundle(env,url.origin).catch(()=>null);
+  if(!bundle)return secured(await env.ASSETS.fetch(request));
+  const paths=['/','/catalogo','/tallas',...bundle.products.filter(p=>/^[a-z0-9-]{1,160}$/.test(p.slug)).map(p=>`/producto/${p.slug}/`)];
+  const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${seoEscape(origin+p)}</loc></url>`).join('')}</urlset>`;
+  return secured(new Response(xml,{headers:{'Content-Type':'application/xml; charset=utf-8',...(NOINDEX?{'X-Robots-Tag':'noindex'}:{})}}));
+}
 export default {async fetch(request, env) {
   const url = new URL(request.url);
+  if(url.pathname==='/catalogo' || url.pathname==='/catalogo.html')return catalogHtml(request,env);
+  if(url.pathname==='/sitemap.xml')return liveSitemap(request,env);
   if (url.pathname === '/producto/' && url.searchParams.get('slug')) {
     const target = new URL(`/producto/${encodeURIComponent(url.searchParams.get('slug'))}/`, url.origin);
     if (url.searchParams.get('color')) target.searchParams.set('color',url.searchParams.get('color'));

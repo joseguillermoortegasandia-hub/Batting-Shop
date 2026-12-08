@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {businessSchema,structuredScript,productSchema,catalogCards} from '../seo.mjs';
+const origin='https://battingshop.com';
+const p={slug:'guante',name:'Guante <Nike>',description:'Talla </script><script>alert(1)</script>',brand:'Nike',price:25,colors:[{images:[{storagePath:'/assets/images/guante.webp'}],variants:[{available:true,salePrice:30},{available:true,salePrice:25}]}]};
+const schema=productSchema(p,origin,'https://example.supabase.co');
+assert.equal(schema.offers.lowPrice,25);assert.equal(schema.offers.highPrice,30);
+assert.equal(schema.image[0],origin+'/assets/images/guante.webp');
+const html=structuredScript(schema);
+assert.equal((html.match(/<script/g)||[]).length,1);
+assert.equal(JSON.parse(html.slice(html.indexOf('>')+1,-9)).description,p.description);
+assert.match(catalogCards([p],origin,''),/Guante &lt;Nike&gt;/);
+assert.equal(productSchema({...p,price:null,colors:[]},origin,'').offers,undefined);
+assert.equal(productSchema({...p,colors:[]},origin,'').offers.availability,'https://schema.org/OutOfStock');
+assert.equal(businessSchema(origin)['@graph'][0].address.addressCountry,'VE');
+console.log('PASS SEO: precios y variantes reales, imágenes locales, texto seguro, negocio venezolano, sin precios inventados');

@@ -18,6 +18,7 @@ def main():
   check('Sintaxis SQL y PLpgSQL 004',True)
  except Exception as error:check('Sintaxis SQL y PLpgSQL 004',False,str(error))
  result=subprocess.run(['node','private/tests/admin_test.mjs'],cwd=ROOT,capture_output=True,text=True);check('Validacion de entradas y sesion admin',result.returncode==0,result.stdout+result.stderr)
+ result=subprocess.run(['node','private/tests/seo_test.mjs'],cwd=ROOT,capture_output=True,text=True);check('SEO: datos reales y texto seguro',result.returncode==0,result.stdout+result.stderr)
  for p in [*ROOT.glob('public/**/*.js'),*ROOT.glob('panel/**/*.js'),ROOT/'build.mjs',ROOT/'build-panel.mjs']:
   result=subprocess.run(['node','--check',str(p)],capture_output=True,text=True)
   check(f'Sintaxis {p.relative_to(ROOT)}',result.returncode==0,result.stderr)
@@ -42,7 +43,7 @@ def main():
   result=build();check('Build preview',result.returncode==0,result.stdout+result.stderr)
   if result.returncode==0:
    out=Path(td);headers=(out/'_headers').read_text(encoding='utf-8');worker=(out/'_worker.js').read_text(encoding='utf-8')
-   check('Rutas Worker solo producto',json.loads((out/'_routes.json').read_text())['include']==['/producto/*'])
+   check('Rutas Worker producto, catálogo y sitemap',json.loads((out/'_routes.json').read_text())['include']==['/producto/*','/catalogo','/catalogo.html','/sitemap.xml'])
    check('CSP exacta sin wildcard','https://example.supabase.co' in headers and '*.supabase.co' not in headers+worker)
    check('Cache estatica revalidable','max-age=3600, must-revalidate' in headers and 'max-age=86400' in headers and 'immutable' in headers)
    check('Worker timeout 2.5s y cache 60s','2500' in worker and 'max-age=60' in worker)

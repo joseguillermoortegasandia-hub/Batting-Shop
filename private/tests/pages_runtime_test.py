@@ -26,6 +26,9 @@ def main():
  class RPC(BaseHTTPRequestHandler):
   def do_POST(self):
    args=json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))))
+   if self.path.endswith('get_public_catalog'):
+    body=json.dumps({'categories':[{'id':'baseball','slug':'guantines','name':'Guantines'}],'products':[{'slug':'native-product','name':'Producto de prueba Pages','category_id':'baseball','price':25,'colors':[],'variants':[{'available':True}]}]}).encode()
+    self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(body);return
    if args.get('p_slug')=='offline':self.send_error(503);return
    body=json.dumps({'slug':'native-product','name':'Producto de prueba Pages','description':'Solo fixture local </template> &',
     'images':[{'ogStoragePath':'fixture.og.jpg','storagePath':'/assets/images/adidas-phnm-kl1766.webp'}],
@@ -69,6 +72,16 @@ def main():
   canonical=f"{env['SITE_URL']}/producto/native-product/"
   check('og:url sin parámetros y canonical en SITE_URL',f'property="og:url" content="{canonical}"' in body and f'rel="canonical" href="{canonical}"' in body)
   check('og:image JPG','fixture.og.jpg' in body)
+  check('nombre y descripción en HTML sin JS','<h1 class="product-title" id="productName">Producto de prueba Pages</h1>' in body and 'Solo fixture local &lt;/template&gt; &amp;' in body)
+  import re
+  product_schema=[json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>',body) if '"@type":"Product"' in s][0]
+  check('schema de producto y texto seguro',product_schema['name']=='Producto de prueba Pages' and '</template> &' in product_schema['description'])
+  check('ficha indexable','name="robots" content="index,follow,max-image-preview:large"' in body)
+  status,_,catalog_body=request(origin+'/catalogo?categoria=guantines')
+  check('catálogo rastreable sin JS',status==200 and 'class="card-title-link" href="/producto/native-product/"' in catalog_body)
+  check('precio del catálogo en HTML','$25.00' in catalog_body)
+  status,_,sitemap_body=request(origin+'/sitemap.xml')
+  check('sitemap vivo sin favoritos ni filtros',status==200 and '/producto/native-product/' in sitemap_body and 'favoritos' not in sitemap_body and '?categoria=' not in sitemap_body)
   check('foto y tamaños disponibles en el HTML', 'id="mainProductImage" fetchpriority="high"' in body and 'srcset="/assets/images/catalog/' in body and '32svh' in body)
   check('datos iniciales seguros y completos','<template id="initialProduct">{"slug":"native-product"' in body and r'\u003c/template\u003e \u0026' in body)
   import re
