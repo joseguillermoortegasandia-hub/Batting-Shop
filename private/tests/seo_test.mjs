@@ -16,4 +16,7 @@ assert.equal(store['@type'],'OnlineStore');
 assert.equal(store.areaServed.name,'Venezuela');
 assert.match(store.description,/Tienda online/);
 assert.equal(store.address,undefined);
+assert.ok(store.alternateName.includes('Battingshop'));
+assert.ok(store.sameAs.includes('https://www.tiktok.com/@battingshop.ve'));
+assert.ok(businessSchema(origin)['@graph'][1].alternateName.includes('Battingshop'));
 console.log('PASS SEO: precios y variantes reales, imágenes locales, texto seguro, negocio venezolano, sin precios inventados');

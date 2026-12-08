@@ -98,7 +98,7 @@ def main():
      grid_width=page.locator('#relatedGrid').bounding_box()['width']
      check(f'{width} recomendados compactos',card_width<=min(224,grid_width/(4 if width>=1180 else 3 if width>=760 else 2)))
      check(f'{width} sin desborde de página',page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
-     check(f'{width} flechas según dispositivo',page.locator('#relatedNext').is_visible()==(not touch))
+     check(f'{width} flechas visibles también en móvil',page.locator('#relatedNext').is_visible())
      if touch:page.locator('#relatedGrid').evaluate('(grid)=>{grid.scrollLeft=grid.scrollWidth}')
      else:page.locator('#relatedNext').click()
      page.wait_for_function("document.querySelector('#relatedGrid').scrollLeft>0")

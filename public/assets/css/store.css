@@ -1145,14 +1145,14 @@ img {
     gap:36px;
     min-height:380px
   }
-  .hero-copy h1 {
+  .hero-copy .hero-slogan {
     font-size:58px;
     line-height:.93;
     margin:0 0 16px;
     font-style:italic;
     letter-spacing:-.03em
   }
-  .hero-copy h1 em {
+  .hero-copy .hero-slogan em {
     color:var(--red);
     font-style:normal
   }
@@ -1409,7 +1409,7 @@ html,body {
 .light-icon{color:var(--ink)}
 .light-icon img{filter:none}
 .dark-section .eyebrow,.desktop-hero .eyebrow{color:var(--red-on-dark)}
-.hero-copy h1 em{color:var(--red-on-dark)}
+.hero-copy .hero-slogan em{color:var(--red-on-dark)}
 .cart-footer .btn,.cart-whatsapp{width:100%}
 .color-options,.size-options{display:flex;flex-wrap:wrap;gap:8px}
 .color-option,.size-option{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -1888,7 +1888,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 @media(prefers-reduced-motion:reduce){.hero-visual .cover-float{animation:none}}
 @media(min-width:1024px){
  .hero-inner{padding:24px 20px;gap:24px;min-height:294px}
- .hero-copy h1{font-size:clamp(36px,4vw,51px)}
+ .hero-copy .hero-slogan{font-size:clamp(36px,4vw,51px)}
  .hero-copy p{font-size:16px}
  .hero-visual>.hero-brand{max-width:260px}
  .product-layout{grid-template-columns:minmax(0,1.05fr) minmax(310px,.95fr);gap:16px}
@@ -1925,3 +1925,31 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 
 .color-option,.size-option{color:var(--ink);-webkit-appearance:none;appearance:none}
 #selectedColor{font-weight:400;color:var(--muted)}
+
+/* Center each color consistently in cards, filters and product options. */
+.color-dot{display:inline-grid;place-items:center;flex-shrink:0;overflow:hidden;vertical-align:middle}
+.color-dot svg{display:block;width:100%;height:100%;flex:none}
+.check-list input[type="checkbox"]{min-height:20px;height:20px;min-width:20px;margin:0;align-self:center}
+.check-list label>span:last-child{min-width:0;overflow-wrap:anywhere}
+.color-help,.swatch-help{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:6px}
+.color-help{font-weight:600;color:#2361aa}
+.browse-hint{font-size:14px;color:var(--muted);margin:0 0 12px}
+.related-controls{display:flex;flex-shrink:0}
+.shipping-logos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.shipping-logos img{width:80px;height:42px;object-fit:contain;padding:0;background:transparent;border-radius:0;filter:brightness(0) invert(1)}
+.social-links{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.social-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;justify-content:center;width:44px;padding:8px;border:0;border-radius:0;background:transparent;font-size:14px}
+.social-links img{filter:brightness(0) invert(1);width:24px;height:24px}
+.header-search:focus-visible,.social-links a:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+
+.hero-slogan{margin:0 0 16px;font-size:clamp(36px,5vw,64px);font-weight:900;line-height:1.04;letter-spacing:-.035em}
+
+.header-search-panel{position:absolute;top:100%;left:0;right:0;background:#fff;color:var(--ink);padding:14px max(14px,calc((100vw - var(--max))/2));box-shadow:0 12px 24px #06162626;border-bottom:2px solid var(--red)}
+.header-search-panel label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.header-search-fields{display:flex;gap:8px;align-items:stretch}
+.header-search-fields input{flex:1;min-width:0;width:100%;border:1px solid #94a3b8;border-radius:10px;padding:10px;font-size:16px}
+.header-search-fields .btn{flex:0 0 auto;padding:10px 14px}
+
+.footer-detail-block{padding:20px 0 0}
+.footer-block-title{margin:0 0 12px;font-size:16px;line-height:1.45;font-weight:700}
+.footer-detail-block .shipping-logos,.footer-detail-block .payments{margin:0}

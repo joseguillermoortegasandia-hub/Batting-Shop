@@ -135,6 +135,7 @@
     const sync=()=>{
       const end=relatedGrid.scrollWidth-relatedGrid.clientWidth;
       controls.hidden=end<=1;
+      qs('#relatedHint').hidden=end<=1;
       previous.disabled=relatedGrid.scrollLeft<=1;
       next.disabled=relatedGrid.scrollLeft>=end-1;
     };
