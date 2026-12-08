@@ -1,6 +1,6 @@
 # SEO de Batting Shop
 
-La tienda pública usa https://battingshop.com/ como origen canónico de producción. El build añade títulos, descripciones, idioma regional, datos JSON-LD de OnlineStore/WebSite y texto visible sobre Maracaibo, Venezuela, WhatsApp y envíos nacionales. No se inventan dirección de calle, horarios, valoraciones ni condiciones de entrega.
+La tienda pública usa https://battingshop.com/ como origen canónico de producción. El build añade títulos, descripciones, idioma regional, datos JSON-LD de OnlineStore/WebSite y texto visible que identifica una tienda virtual con base en Maracaibo, Venezuela, pedidos por WhatsApp y envíos nacionales. No hay local físico de atención al público ni se publica una dirección postal como local comercial. No se inventan dirección de calle, horarios, valoraciones ni condiciones de entrega.
 
 El Worker entrega nombres, descripciones, fotos, precios y Product JSON-LD en las fichas antes de ejecutar JavaScript. Corrige las imágenes OG que ya tienen ruta local. El catálogo entrega enlaces y tarjetas HTML usando únicamente get_public_catalog; el navegador conserva sus filtros y opciones habituales. La caché pública de datos dura 60 segundos. Ante un fallo del catálogo se conserva el HTML base. Las fichas sin datos llevan noindex para evitar indexar una plantilla vacía.
 

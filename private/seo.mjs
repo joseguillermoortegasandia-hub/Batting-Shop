@@ -7,7 +7,7 @@ export function structuredScript(value) {
 }
 export function businessSchema(origin) {
   return {'@context':'https://schema.org','@graph':[
-    {'@type':'OnlineStore','@id':`${origin}/#store`,name:'Batting Shop',url:`${origin}/`,description:'Tienda de béisbol en Maracaibo, Venezuela. Guantines de bateo, guantes y accesorios originales. Delivery en Maracaibo y envíos a toda Venezuela.',logo:`${origin}/assets/images/logo-small.webp`,telephone:'+584120354375',address:{'@type':'PostalAddress',addressLocality:'Maracaibo',addressRegion:'Zulia',addressCountry:'VE'},areaServed:{'@type':'Country',name:'Venezuela'},sameAs:['https://www.instagram.com/battingshop.ve/'],contactPoint:{'@type':'ContactPoint',telephone:'+584120354375',contactType:'customer service',availableLanguage:'es',areaServed:'VE'}},
+    {'@type':'OnlineStore','@id':`${origin}/#store`,name:'Batting Shop',url:`${origin}/`,description:'Tienda virtual de béisbol en Venezuela, con base en Maracaibo y sin local físico de atención al público. Guantines de bateo, guantes y accesorios originales. Delivery en Maracaibo y envíos a toda Venezuela.',logo:`${origin}/assets/images/logo-small.webp`,telephone:'+584120354375',areaServed:{'@type':'Country',name:'Venezuela'},sameAs:['https://www.instagram.com/battingshop.ve/'],contactPoint:{'@type':'ContactPoint',telephone:'+584120354375',contactType:'customer service',availableLanguage:'es',areaServed:'VE'}},
     {'@type':'WebSite','@id':`${origin}/#website`,url:`${origin}/`,name:'Batting Shop',inLanguage:'es-VE',publisher:{'@id':`${origin}/#store`}}
   ]};
 }

@@ -5,7 +5,7 @@ window.BATTING_CONFIG = Object.freeze({
   instagramUrl: 'https://www.instagram.com/battingshop.ve/',
   whatsappDisplay: '+58 412-035-4375',
   whatsappE164: '584120354375',
-  location: 'Maracaibo, Venezuela',
+  location: 'Tienda virtual · Maracaibo, Venezuela',
   shippingText: 'Envíos a toda Venezuela',
   payments: ['Zelle','Binance','Pago Móvil'],
   currency: 'USD',

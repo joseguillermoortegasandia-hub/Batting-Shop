@@ -11,5 +11,9 @@ assert.equal(JSON.parse(html.slice(html.indexOf('>')+1,-9)).description,p.descri
 assert.match(catalogCards([p],origin,''),/Guante &lt;Nike&gt;/);
 assert.equal(productSchema({...p,price:null,colors:[]},origin,'').offers,undefined);
 assert.equal(productSchema({...p,colors:[]},origin,'').offers.availability,'https://schema.org/OutOfStock');
-assert.equal(businessSchema(origin)['@graph'][0].address.addressCountry,'VE');
+const store=businessSchema(origin)['@graph'][0];
+assert.equal(store['@type'],'OnlineStore');
+assert.equal(store.areaServed.name,'Venezuela');
+assert.match(store.description,/Tienda virtual/);
+assert.equal(store.address,undefined);
 console.log('PASS SEO: precios y variantes reales, imágenes locales, texto seguro, negocio venezolano, sin precios inventados');

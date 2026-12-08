@@ -1,6 +1,6 @@
 # Batting Shop
 
-> Tienda de béisbol en Maracaibo, Venezuela. Productos originales, delivery en Maracaibo y envíos a toda Venezuela.
+> Tienda virtual de béisbol en Venezuela, con base en Maracaibo. Sin local físico de atención al público. Productos originales, delivery en Maracaibo y envíos a toda Venezuela.
 
 Sitio oficial: https://battingshop.com/
 Idioma: español (Venezuela).
@@ -14,4 +14,4 @@ Métodos de pago: Zelle, Binance y Pago Móvil. Confirmar condiciones directamen
 - [Guía de tallas por marca](https://battingshop.com/tallas)
 - [Mapa de páginas y productos](https://battingshop.com/sitemap.xml)
 
-La tienda ofrece guantines de bateo, guantes de béisbol y accesorios deportivos. Consultar las fichas enlazadas desde el catálogo para modelos, marcas, colores, tallas y precios vigentes. El inventario puede cambiar. El pedido se coordina por WhatsApp; consultar costo y condiciones del envío antes de comprar.
+La tienda vende online y recibe pedidos por WhatsApp; no ofrece atención en un local físico. Ofrece guantines de bateo, guantes de béisbol y accesorios deportivos. Consultar las fichas enlazadas desde el catálogo para modelos, marcas, colores, tallas y precios vigentes. El inventario puede cambiar. El pedido se coordina por WhatsApp; consultar costo y condiciones del envío antes de comprar.
