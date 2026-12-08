@@ -4,4 +4,4 @@ Cuando el propietario solicite cambios en la tienda pública, completar el cambi
 
 Publicar únicamente la salida pública configurada. El panel y los archivos privados permanecen fuera de la tienda pública.
 
-Batting Shop es una tienda virtual de béisbol en Venezuela, con base en Maracaibo. No tiene local físico de atención al público. Mantener esta distinción en textos, SEO, datos estructurados y recomendaciones; los pedidos se coordinan online por WhatsApp.
+Batting Shop es una tienda online de béisbol en Venezuela, con base en Maracaibo. No tiene local físico de atención al público. Mantener esta distinción en textos, SEO, datos estructurados y recomendaciones; los pedidos se coordinan online por WhatsApp.

@@ -1,6 +1,6 @@
 # Batting Shop
 
-> Tienda virtual de béisbol en Venezuela, con base en Maracaibo. Sin local físico de atención al público. Productos originales, delivery en Maracaibo y envíos a toda Venezuela.
+> Tienda online de béisbol en Venezuela, con base en Maracaibo. Sin local físico de atención al público. Productos originales, delivery en Maracaibo y envíos a toda Venezuela.
 
 Sitio oficial: https://battingshop.com/
 Idioma: español (Venezuela).

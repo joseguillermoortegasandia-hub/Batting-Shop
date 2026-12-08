@@ -14,6 +14,6 @@ assert.equal(productSchema({...p,colors:[]},origin,'').offers.availability,'http
 const store=businessSchema(origin)['@graph'][0];
 assert.equal(store['@type'],'OnlineStore');
 assert.equal(store.areaServed.name,'Venezuela');
-assert.match(store.description,/Tienda virtual/);
+assert.match(store.description,/Tienda online/);
 assert.equal(store.address,undefined);
 console.log('PASS SEO: precios y variantes reales, imágenes locales, texto seguro, negocio venezolano, sin precios inventados');
