@@ -1,4 +1,4 @@
-# Batting Shop
+# Batting Shop (Battingshop)
 
 > Tienda online de béisbol en Venezuela, con base en Maracaibo. Sin local físico de atención al público. Productos originales, delivery en Maracaibo y envíos a toda Venezuela.
 
@@ -6,6 +6,8 @@ Sitio oficial: https://battingshop.com/
 Idioma: español (Venezuela).
 Pedidos y consultas: WhatsApp +58 412-035-4375, https://wa.me/584120354375
 Instagram oficial: https://www.instagram.com/battingshop.ve/
+TikTok oficial: https://www.tiktok.com/@battingshop.ve
+Envíos nacionales: MRW.
 Métodos de pago: Zelle, Binance y Pago Móvil. Confirmar condiciones directamente con la tienda.
 
 ## Fuentes públicas

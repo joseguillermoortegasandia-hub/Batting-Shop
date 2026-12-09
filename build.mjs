@@ -49,7 +49,7 @@ if(isForbiddenFrontendKey(supabaseAnonKey))fail('SUPABASE_ANON_KEY parece una cl
 
 
 const pages={
-  'index.html':{title:'Batting Shop | Tienda online de béisbol en Venezuela',description:'Compra online guantines, guantes y accesorios de béisbol originales en Batting Shop, tienda online en Venezuela. Delivery en Maracaibo y envíos a toda Venezuela. Pedidos por WhatsApp.',canonical:'/',script:'/assets/js/index.js'},
+  'index.html':{title:'Batting Shop (Battingshop) | Béisbol online en Venezuela',description:'Batting Shop, también conocida como Battingshop: tienda online de guantines, guantes y accesorios de béisbol en Venezuela. Delivery en Maracaibo, envíos por MRW y pedidos por WhatsApp.',canonical:'/',script:'/assets/js/index.js'},
   'catalogo.html':{title:'Guantines, guantes y accesorios de béisbol en Venezuela | Batting Shop',description:'Catálogo de guantines de bateo, guantes, bat grips, pelotas y accesorios de béisbol. Compra por WhatsApp con envíos a toda Venezuela y delivery en Maracaibo.',canonical:'/catalogo.html',script:'/assets/js/catalog.js'},
   'producto/index.html':{title:'Producto | Batting Shop',description:'Consulta disponibilidad, variantes y detalles de productos Batting Shop.',canonical:'/producto/',script:'/assets/js/product.js'},
   'tallas.html':{title:'Guía de tallas | Batting Shop',description:'Guía de tallas por marca para guantines de bateo.',canonical:'/tallas.html',script:'/assets/js/sizeguide.js'},
