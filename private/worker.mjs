@@ -141,7 +141,7 @@ async function liveSitemap(request,env) {
   const url=new URL(request.url),origin=CANONICAL_ORIGIN || url.origin;
   const bundle=await catalogBundle(env,url.origin).catch(()=>null);
   if(!bundle)return secured(await env.ASSETS.fetch(request));
-  const paths=['/','/catalogo','/tallas',...bundle.products.filter(p=>/^[a-z0-9-]{1,160}$/.test(p.slug)).map(p=>`/producto/${p.slug}/`)];
+  const paths=['/','/catalogo','/tallas','/sobre-batting-shop','/como-elegir-guantines',...bundle.products.filter(p=>/^[a-z0-9-]{1,160}$/.test(p.slug)).map(p=>`/producto/${p.slug}/`)];
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${seoEscape(origin+p)}</loc></url>`).join('')}</urlset>`;
   return secured(new Response(xml,{headers:{'Content-Type':'application/xml; charset=utf-8',...(NOINDEX?{'X-Robots-Tag':'noindex'}:{})}}));
 }

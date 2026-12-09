@@ -1953,3 +1953,14 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 .footer-detail-block{padding:20px 0 0}
 .footer-block-title{margin:0 0 12px;font-size:16px;line-height:1.45;font-weight:700}
 .footer-detail-block .shipping-logos,.footer-detail-block .payments{margin:0}
+
+.store-heading{font-size:clamp(17px,2.5vw,23px);line-height:1.4;margin:0 0 14px}
+.editorial{max-width:850px;overflow-wrap:anywhere}
+.editorial h1{font-size:clamp(28px,5vw,40px);line-height:1.2}
+.editorial p,.editorial li{line-height:1.75}
+.editorial-block{margin:32px 0}
+.editorial-block h2{font-size:clamp(21px,3vw,27px);line-height:1.35}
+.editorial li{margin-bottom:12px}
+.editorial .btn{max-width:100%;white-space:normal;text-align:center}
+.official-channels{padding-left:22px}
+.guide-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
