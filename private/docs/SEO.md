@@ -15,6 +15,8 @@ El sitemap en tiempo de ejecución contiene inicio, catálogo, tallas y producto
 
 ## Indexación y seguimiento externo
 
+Preparación del 9 de diciembre de 2026: el inicio incorpora la etiqueta de verificación de Search Console emitida para la cuenta del propietario abierta en Chrome. Después de desplegar, completar «Verificar» para https://battingshop.com/, enviar sitemap.xml e inspeccionar el inicio. La presencia de la etiqueta por sí sola no confirma la propiedad ni solicita indexación. Los enlaces oficiales de Instagram, TikTok y WhatsApp y los datos de ubicación y envíos en cabecera/pie se entregan también en HTML, antes de ejecutar JavaScript.
+
 Dar de alta o abrir la propiedad battingshop.com en Google Search Console y Bing Webmaster Tools con la cuenta del propietario; verificar la propiedad si se solicita y enviar https://battingshop.com/sitemap.xml. Inspeccionar inicio y una ficha para solicitar indexación y revisar cobertura. Esto requiere acceso a esas cuentas y no ocurre por añadir archivos al sitio. Mantener Instagram y otros perfiles oficiales con el mismo nombre, ubicación y enlace.
 
 Publicar estos cambios permite que buscadores y asistentes consulten información real. No equivale a enviar datos a los modelos ni garantiza indexación, posición, resultados enriquecidos o recomendaciones. Revisar impresiones y consultas con datos reales de Search Console antes de ampliar contenido.
